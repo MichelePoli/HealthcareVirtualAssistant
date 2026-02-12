@@ -51,11 +51,12 @@ npm run dev
 Frontend runs on `http://localhost:5173`
 
 ## Features
-✅ Real-time chat with AI medical assistant  
-✅ RAG-powered contextual responses  
-✅ PostgreSQL with vector similarity search  
-✅ RESTful API for patients, doctors, appointments  
-🚧 Appointment booking UI (in progress)  
+✅ **Smart Triage**: AI-powered urgency classification (RED, YELLOW, GREEN, WHITE).  
+✅ **Semantic Doctor Discovery**: Intelligent matching using multilingual embeddings.  
+✅ **Full Booking System**: Real-time slot reservation and appointment management.  
+✅ **Conversation History**: Persistent chat storage with date-grouped viewing.  
+✅ **Diagnostic Photo Analysis**: Placeholder for uploading medical reports/photos.  
+✅ **Advanced RAG**: Contextual medical knowledge retrieval using Vector DB.  
 
 ## API Endpoints
 - `GET /health` - Health check
