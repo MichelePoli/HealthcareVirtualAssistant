@@ -38,6 +38,9 @@ const ChatInterface: React.FC = () => {
         scrollToBottom();
     }, [messages]);
 
+    /**
+     * Sends the user's text message to the backend and updates the chat.
+     */
     const handleSend = async () => {
         if (!input.trim()) return;
 
@@ -73,6 +76,46 @@ const ChatInterface: React.FC = () => {
         } finally {
             setIsLoading(false);
         }
+    };
+
+    /**
+     * Handles image/document uploads by adding them to the chat
+     * and triggering a simulated AI analysis via the RAG backend.
+     */
+    const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        // 1. Add visual "upload" message from user to maintain chat flow
+        const userMsg: Message = {
+            role: 'user',
+            content: `[Uploaded Image: ${file.name}]`
+        };
+        setMessages(prev => [...prev, userMsg]);
+        setIsLoading(true);
+
+        // 2. Simulate AI Analysis Delay
+        setTimeout(async () => {
+            try {
+                // We send a hidden prompt to the backend about the "analysis"
+                const response = await axios.post('http://localhost:5001/api/chat/ask', {
+                    message: `I have uploaded a medical document/photo named ${file.name}. Please summarize what a medical AI would look for in this type of file.`,
+                    patient_id: 1
+                });
+
+                const botMessage: Message = {
+                    role: 'assistant',
+                    content: `I have received and am analyzing "${file.name}".\n\n${response.data.response}`,
+                    recommendation: response.data.recommendation,
+                    triage: response.data.triage
+                };
+                setMessages(prev => [...prev, botMessage]);
+            } catch (error) {
+                console.error('Error analyzing photo:', error);
+            } finally {
+                setIsLoading(false);
+            }
+        }, 1500);
     };
 
     return (
@@ -178,11 +221,7 @@ const ChatInterface: React.FC = () => {
                             type="file"
                             className="hidden"
                             accept="image/*"
-                            onChange={(e) => {
-                                if (e.target.files?.[0]) {
-                                    alert(`File "${e.target.files[0].name}" ready for AI analysis! (Simulation)`);
-                                }
-                            }}
+                            onChange={handleFileUpload}
                         />
                         <Camera className="w-5 h-5" />
                     </label>

@@ -4,8 +4,13 @@ from datetime import datetime
 
 appointment_bp = Blueprint('appointments', __name__)
 
-@appointment_bp.route('/', methods=['POST'])
+@appointment_bp.route('', methods=['POST'])
 def create_appointment():
+    """
+    Creates a new appointment.
+    Checks for slot availability, reserves the slot by removing it from the doctor's available_slots,
+    and saves the appointment to the database.
+    """
     data = request.get_json()
     try:
         # Simple validation: check if doctor has slot
@@ -45,3 +50,41 @@ def create_appointment():
 def get_patient_appointments(patient_id):
     appointments = Appointment.query.filter_by(patient_id=patient_id).all()
     return jsonify([a.to_dict() for a in appointments])
+
+@appointment_bp.route('/<int:id>', methods=['PUT'])
+def update_appointment(id):
+    appointment = Appointment.query.get_or_404(id)
+    data = request.get_json()
+    try:
+        if 'status' in data: appointment.status = data['status']
+        if 'reason' in data: appointment.reason = data['reason']
+        db.session.commit()
+        return jsonify(appointment.to_dict())
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 400
+
+@appointment_bp.route('/<int:id>', methods=['DELETE'])
+def cancel_appointment(id):
+    """
+    Cancels an appointment and restores the doctor's time slot.
+    This ensures that the cancelled time becomes available for other patients again.
+    """
+    appointment = Appointment.query.get_or_404(id)
+    try:
+        # Restore slot to doctor
+        doctor = appointment.doctor
+        slot_iso = appointment.appointment_time.isoformat()
+        if doctor.available_slots is None:
+            doctor.available_slots = []
+        if slot_iso not in doctor.available_slots:
+            # Simple restoration
+            doctor.available_slots.append(slot_iso)
+            doctor.available_slots.sort()
+            
+        db.session.delete(appointment)
+        db.session.commit()
+        return jsonify({'message': 'Appointment cancelled and slot restored'})
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 400

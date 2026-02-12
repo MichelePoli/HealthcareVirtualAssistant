@@ -5,6 +5,10 @@ from datetime import datetime
 db = SQLAlchemy()
 
 class Patient(db.Model):
+    """
+    Represents a patient in the system.
+    Stores personal info and medical history.
+    """
     __tablename__ = 'patients'
     id = db.Column(db.Integer, primary_key=True)
     first_name = db.Column(db.String(100), nullable=False)
@@ -25,6 +29,10 @@ class Patient(db.Model):
         }
 
 class Doctor(db.Model):
+    """
+    Represents a healthcare professional.
+    Includes availability slots stored as a JSON list of ISO dates.
+    """
     __tablename__ = 'doctors'
     id = db.Column(db.Integer, primary_key=True)
     first_name = db.Column(db.String(100), nullable=False)
@@ -41,11 +49,16 @@ class Doctor(db.Model):
             'first_name': self.first_name,
             'last_name': self.last_name,
             'specialization': self.specialization,
+            'email': self.email,
             'bio': self.bio,
             'available_slots': self.available_slots
         }
 
 class Appointment(db.Model):
+    """
+    Links patients with doctors for a specific time and reason.
+    Includes logic to serialize nested doctor info for the frontend.
+    """
     __tablename__ = 'appointments'
     id = db.Column(db.Integer, primary_key=True)
     patient_id = db.Column(db.Integer, db.ForeignKey('patients.id'), nullable=False)
@@ -66,7 +79,12 @@ class Appointment(db.Model):
             'appointment_time': self.appointment_time.isoformat(),
             'status': self.status,
             'reason': self.reason,
-            'doctor_name': f"{self.doctor.first_name} {self.doctor.last_name}",
+            'doctor': {
+                'id': self.doctor.id,
+                'first_name': self.doctor.first_name,
+                'last_name': self.doctor.last_name,
+                'specialization': self.doctor.specialization
+            },
             'patient_name': f"{self.patient.first_name} {self.patient.last_name}"
         }
 
