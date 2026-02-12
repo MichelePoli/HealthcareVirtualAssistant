@@ -1,0 +1,40 @@
+2026-02-10 11:51:01.306 CET [28414] LOG:  starting PostgreSQL 18.1 on aarch64-apple-darwin20.0.0, compiled by clang version 20.1.8, 64-bit
+2026-02-10 11:51:01.309 CET [28414] LOG:  listening on IPv6 address "::1", port 5432
+2026-02-10 11:51:01.309 CET [28414] LOG:  listening on IPv4 address "127.0.0.1", port 5432
+2026-02-10 11:51:01.309 CET [28414] LOG:  listening on Unix socket "/tmp/.s.PGSQL.5432"
+2026-02-10 11:51:01.312 CET [28420] LOG:  database system was shut down at 2026-02-10 11:51:00 CET
+2026-02-10 11:51:01.313 CET [28414] LOG:  database system is ready to accept connections
+2026-02-10 11:51:14.675 CET [28666] ERROR:  extension "vector" is not available
+2026-02-10 11:51:14.675 CET [28666] HINT:  The extension must first be installed on the system where PostgreSQL is running.
+2026-02-10 11:51:14.675 CET [28666] STATEMENT:  CREATE EXTENSION IF NOT EXISTS vector;
+2026-02-10 11:53:02.226 CET [28414] LOG:  received fast shutdown request
+2026-02-10 11:53:02.227 CET [28414] LOG:  aborting any active transactions
+2026-02-10 11:53:02.228 CET [28414] LOG:  background worker "logical replication launcher" (PID 28423) exited with exit code 1
+2026-02-10 11:53:02.228 CET [28418] LOG:  shutting down
+2026-02-10 11:53:02.228 CET [28418] LOG:  checkpoint starting: shutdown immediate
+2026-02-10 11:53:02.282 CET [28418] LOG:  checkpoint complete: wrote 997 buffers (6.1%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.045 s, sync=0.009 s, total=0.054 s; sync files=312, longest=0.001 s, average=0.001 s; distance=4753 kB, estimate=4753 kB; lsn=0/1C2F4B0, redo lsn=0/1C2F4B0
+2026-02-10 11:53:02.285 CET [28414] LOG:  database system is shut down
+2026-02-10 11:53:04.816 CET [29260] LOG:  starting PostgreSQL 18.1 on aarch64-apple-darwin20.0.0, compiled by clang version 20.1.8, 64-bit
+2026-02-10 11:53:04.817 CET [29260] LOG:  listening on IPv6 address "::1", port 5432
+2026-02-10 11:53:04.817 CET [29260] LOG:  listening on IPv4 address "127.0.0.1", port 5432
+2026-02-10 11:53:04.818 CET [29260] LOG:  listening on Unix socket "/tmp/.s.PGSQL.5432"
+2026-02-10 11:53:04.822 CET [29266] LOG:  database system was shut down at 2026-02-10 11:53:02 CET
+2026-02-10 11:53:04.838 CET [29260] LOG:  database system is ready to accept connections
+2026-02-10 11:58:04.824 CET [29264] LOG:  checkpoint starting: time
+2026-02-10 11:58:24.266 CET [32541] FATAL:  role "user" does not exist
+2026-02-10 11:58:25.090 CET [29264] LOG:  checkpoint complete: wrote 200 buffers (1.2%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=20.263 s, sync=0.001 s, total=20.267 s; sync files=70, longest=0.001 s, average=0.001 s; distance=1411 kB, estimate=1411 kB; lsn=0/1D90330, redo lsn=0/1D902A0
+2026-02-10 12:01:22.325 CET [33840] WARNING:  there is already a transaction in progress
+2026-02-10 12:01:22.326 CET [33840] WARNING:  there is no transaction in progress
+2026-02-10 12:01:49.614 CET [34168] WARNING:  there is already a transaction in progress
+2026-02-10 12:01:49.615 CET [34168] WARNING:  there is no transaction in progress
+2026-02-10 12:02:12.165 CET [34381] WARNING:  there is already a transaction in progress
+2026-02-10 12:02:12.172 CET [34381] WARNING:  there is no transaction in progress
+2026-02-10 12:02:56.331 CET [34672] WARNING:  there is already a transaction in progress
+2026-02-10 12:02:56.335 CET [34672] WARNING:  there is no transaction in progress
+2026-02-10 12:03:04.128 CET [29264] LOG:  checkpoint starting: time
+2026-02-10 12:03:14.617 CET [29264] LOG:  checkpoint complete: wrote 99 buffers (0.6%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=10.377 s, sync=0.022 s, total=10.504 s; sync files=74, longest=0.009 s, average=0.001 s; distance=495 kB, estimate=1319 kB; lsn=0/1E0BFE8, redo lsn=0/1E0BF58
+2026-02-10 12:04:06.277 CET [34158] ERROR:  insert or update on table "chat_history" violates foreign key constraint "chat_history_patient_id_fkey"
+2026-02-10 12:04:06.277 CET [34158] DETAIL:  Key (patient_id)=(1) is not present in table "patients".
+2026-02-10 12:04:06.277 CET [34158] STATEMENT:  INSERT INTO chat_history (patient_id, role, content, timestamp) SELECT p0::INTEGER, p1::VARCHAR, p2::TEXT, p3::TIMESTAMP WITHOUT TIME ZONE FROM (VALUES (1, 'user', 'What are flu symptoms?', '2026-02-10T11:04:06.183485'::timestamp, 0), (1, 'assistant', ' Symptoms of the flu include fever, cough, sore throat, runny or stuffy nose, muscle or body aches, headaches, and fatigue.', '2026-02-10T11:04:06.183488'::timestamp, 1)) AS imp_sen(p0, p1, p2, p3, sen_counter) ORDER BY sen_counter RETURNING chat_history.id, chat_history.id AS id__1
+2026-02-10 12:08:04.627 CET [29264] LOG:  checkpoint starting: time
+2026-02-10 12:08:06.372 CET [29264] LOG:  checkpoint complete: wrote 17 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.739 s, sync=0.002 s, total=1.748 s; sync files=11, longest=0.001 s, average=0.001 s; distance=84 kB, estimate=1196 kB; lsn=0/1E21088, redo lsn=0/1E21030
