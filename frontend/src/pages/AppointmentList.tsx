@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Calendar, Clock, User, ClipboardList, Trash2, Loader2, Edit2 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 interface Appointment {
     id: number;
@@ -15,17 +16,18 @@ interface Appointment {
 }
 
 const AppointmentList: React.FC = () => {
+    const { user } = useAuth();
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [loading, setLoading] = useState(true);
     const [cancellingId, setCancellingId] = useState<number | null>(null);
-    const patient_id = 1; // Simulation: in production this would come from an Auth Context
 
     /**
      * Fetches the current patient's appointments from the backend API.
      */
     const fetchAppointments = async () => {
+        if (!user?.id) return;
         try {
-            const response = await axios.get(`http://localhost:5001/api/appointments/patient/${patient_id}`);
+            const response = await axios.get(`http://localhost:5001/api/appointments/patient/${user.id}`);
             setAppointments(response.data);
         } catch (error) {
             console.error("Error fetching appointments:", error);
@@ -36,7 +38,7 @@ const AppointmentList: React.FC = () => {
 
     useEffect(() => {
         fetchAppointments();
-    }, []);
+    }, [user?.id]);
 
     /**
      * Deletes an appointment and updates the local state.

@@ -20,11 +20,13 @@ def create_app():
     from routes.doctor_routes import doctor_bp
     from routes.appointment_routes import appointment_bp
     from routes.chat_routes import chat_bp
+    from routes.auth_routes import auth_bp
 
     app.register_blueprint(patient_bp, url_prefix='/api/patients')
     app.register_blueprint(doctor_bp, url_prefix='/api/doctors')
     app.register_blueprint(appointment_bp, url_prefix='/api/appointments')
     app.register_blueprint(chat_bp, url_prefix='/api/chat')
+    app.register_blueprint(auth_bp, url_prefix='/api/auth')
     
     @app.route('/health', methods=['GET'])
     def health_check():

@@ -24,6 +24,7 @@ class Config:
     # AI / Embeddings
     EMBEDDING_MODEL_NAME = 'paraphrase-multilingual-MiniLM-L12-v2'  # Local, fast, efficient
     LLM_MODEL_NAME = "mistral" # External Ollama model
+    VISION_MODEL_NAME = "llava" # Multimodal model for image analysis
     
     # Vector Store
     VECTOR_COLLECTION_NAME = "medical_knowledge"

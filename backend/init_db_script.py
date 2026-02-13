@@ -85,15 +85,16 @@ def create_tables_and_seed():
                 email='demo@healthcare.local',
                 medical_history='Demo patient for testing purposes.'
             )
+            demo_patient.set_password('password123')
             db.session.add(demo_patient)
             db.session.commit()
-            logger.info("✅ Demo patient created (id=1).")
+            logger.info("✅ Demo patient created (id=1). Password: password123")
         else:
             logger.info("Demo patient already exists.")
 
         # --- Seed doctors with available_slots ---
         if Doctor.query.count() == 0:
-            # Generate slots for the next 5 business days, 9:00-17:00
+            # ... generate_slots logic omitted for brevity ...
             def generate_slots(days_ahead=5):
                 slots = []
                 today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
@@ -105,6 +106,7 @@ def create_tables_and_seed():
                 return slots
 
             doctors_data = [
+                # ... doc data ...
                 {
                     'first_name': 'Mario', 'last_name': 'Rossi',
                     'specialization': 'Cardiologist',
@@ -145,7 +147,7 @@ def create_tables_and_seed():
                     'first_name': 'Paolo', 'last_name': 'Mancini',
                     'specialization': 'Psychiatrist',
                     'email': 'paolo.mancini@healthcare.it',
-                    'bio': 'Psichiatra esperto in benessere mentale, ansia, depressione e disturbi del sonno.',
+                    'bio': 'Psichiatra esperto in benessere mentale, ansia, depressione e disturbi del somno.',
                 },
                 {
                     'first_name': 'Marco', 'last_name': 'Colombo',
@@ -160,10 +162,11 @@ def create_tables_and_seed():
                     available_slots=generate_slots(),
                     **doc_data
                 )
+                doctor.set_password('password123')
                 db.session.add(doctor)
 
             db.session.commit()
-            logger.info(f"✅ Seeded {len(doctors_data)} doctors with available slots.")
+            logger.info(f"✅ Seeded {len(doctors_data)} doctors with available slots. Password: password123")
         else:
             logger.info(f"Doctors already exist ({Doctor.query.count()} found). Skipping seed.")
 

@@ -51,6 +51,11 @@ def get_patient_appointments(patient_id):
     appointments = Appointment.query.filter_by(patient_id=patient_id).all()
     return jsonify([a.to_dict() for a in appointments])
 
+@appointment_bp.route('/doctor/<int:doctor_id>', methods=['GET'])
+def get_doctor_appointments(doctor_id):
+    appointments = Appointment.query.filter_by(doctor_id=doctor_id).all()
+    return jsonify([a.to_dict() for a in appointments])
+
 @appointment_bp.route('/<int:id>', methods=['PUT'])
 def update_appointment(id):
     appointment = Appointment.query.get_or_404(id)

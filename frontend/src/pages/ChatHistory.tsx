@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { MessageSquare, History, User, Bot, Calendar } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 interface ChatMessage {
     id: number;
@@ -10,14 +11,15 @@ interface ChatMessage {
 }
 
 const ChatHistoryPage: React.FC = () => {
+    const { user } = useAuth();
     const [history, setHistory] = useState<ChatMessage[]>([]);
     const [loading, setLoading] = useState(true);
-    const patient_id = 1;
 
     useEffect(() => {
         const fetchHistory = async () => {
+            if (!user?.id) return;
             try {
-                const response = await axios.get(`http://localhost:5001/api/chat/history/${patient_id}`);
+                const response = await axios.get(`http://localhost:5001/api/chat/history/${user.id}`);
                 setHistory(response.data);
             } catch (error) {
                 console.error("Error fetching chat history:", error);
@@ -26,7 +28,7 @@ const ChatHistoryPage: React.FC = () => {
             }
         };
         fetchHistory();
-    }, []);
+    }, [user?.id]);
 
     if (loading) return <div className="p-8 text-center text-gray-500">Fetching chat history...</div>;
 

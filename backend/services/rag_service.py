@@ -63,18 +63,21 @@ def get_triage_info(query):
     Classifies the user's symptoms into a triage level using the LLM.
     """
     prompt = f"""
-    Analyze the following medical query and classify it into one of these triage levels:
-    - ROSSO (Emergenza: Pericolo di vita, dolore toracico acuto, difficoltà respiratoria grave, incoscienza)
-    - GIALLO (Urgente: Sintomi gravi che richiedono attenzione rapida, ma non immediato pericolo di vita)
-    - VERDE (Non urgente: Sintomi lievi, ferite superficiali, febbre moderata)
-    - BIANCO (Info/Consulenza: Richieste di informazioni, sintomi cronici lievi)
+    Analyze the following medical query and classify it into one of these triage levels. 
+    CRITICAL: Distinguish between hyperbolic/dramatic language (e.g., 'I am dying' with a flu) and objective clinical emergencies.
+
+    Triage Levels:
+    - ROSSO (Emergency: Life-threatening. E.g., chest pain, severe difficulty breathing, unconsciousness, massive bleeding).
+    - GIALLO (Urgent: Severe symptoms requiring quick attention but not immediate life-threat. E.g., very high fever, deep wounds, suspected fractures).
+    - VERDE (Non-Urgent: Mild symptoms. E.g., moderate fever, flu/cold symptoms, mild cough, minor injuries). NOTE: Common flu should be VERDE even if described dramatically unless specific ROSSO/GIALLO symptoms are mentioned.
+    - BIANCO (Info/Routine: General inquiries, chronic mild symptoms, administrative questions).
 
     Query: {query}
 
     Return ONLY a JSON object with:
     "level": (the color in uppercase),
-    "reason": (a short string in Italian explaining why this level was chosen),
-    "summary": (a 1-sentence medical summary in Italian)
+    "reason": (a short string in Italian explaining the choice, noting if language seems hyperbolic),
+    "summary": (a 1-sentence medical summary in Italian, focusing on objective symptoms)
     """
     try:
         response = llm.invoke(prompt)
@@ -129,3 +132,36 @@ def get_semantic_doctor_recommendation(query, doctors):
     except Exception as e:
         logger.error(f"Semantic recommendation error: {e}")
         return None
+def get_vision_response(image_bytes, filename):
+    """
+    Analyzes an image using a multimodal model (llava).
+    """
+    import base64
+    import requests
+    import json
+
+    try:
+        # Base64 encode the image
+        img_base64 = base64.b64encode(image_bytes).decode('utf-8')
+        
+        # Prepare the request for Ollama
+        # Note: Langchain's Ollama integration might not support vision easily in older versions,
+        # so we use raw requests to ensure mobility.
+        url = "http://localhost:11434/api/generate"
+        payload = {
+            "model": Config.VISION_MODEL_NAME,
+            "prompt": "Analyze this medical image (photo, analysis, or document). Describe what you see in a clinical context and highlight any potential areas of concern for a doctor to review. Respond in English.",
+            "images": [img_base64],
+            "stream": False
+        }
+
+        logger.info(f"Sending vision request for {filename} to {Config.VISION_MODEL_NAME}...")
+        response = requests.post(url, json=payload)
+        response.raise_for_status()
+        
+        result = response.json()
+        return result.get("response", "No visual analysis available.")
+        
+    except Exception as e:
+        logger.error(f"Vision analysis error: {e}")
+        return f"Error analyzing image: {str(e)}"

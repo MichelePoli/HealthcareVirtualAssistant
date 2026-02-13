@@ -1,10 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Send, User, Bot, Loader2, Stethoscope, Mail, Camera } from 'lucide-react';
 import axios from 'axios';
+import { useAuth } from '../context/AuthContext';
 
 interface Message {
+    id?: number;
     role: 'user' | 'assistant';
     content: string;
+    timestamp?: string;
     recommendation?: {
         text: string;
         doctor: {
@@ -23,6 +26,7 @@ interface Message {
 }
 
 const ChatInterface: React.FC = () => {
+    const { user } = useAuth();
     const [messages, setMessages] = useState<Message[]>([
         { role: 'assistant', content: 'Hello! I am your healthcare assistant. How can I help you today?' }
     ]);
@@ -35,6 +39,21 @@ const ChatInterface: React.FC = () => {
     };
 
     useEffect(() => {
+        const fetchHistory = async () => {
+            if (!user?.id) return;
+            try {
+                const response = await axios.get(`http://localhost:5001/api/chat/history/${user.id}`);
+                if (response.data.length > 0) {
+                    setMessages(response.data);
+                }
+            } catch (error) {
+                console.error("Error fetching chat history:", error);
+            }
+        };
+        fetchHistory();
+    }, [user?.id]);
+
+    useEffect(() => {
         scrollToBottom();
     }, [messages]);
 
@@ -42,7 +61,7 @@ const ChatInterface: React.FC = () => {
      * Sends the user's text message to the backend and updates the chat.
      */
     const handleSend = async () => {
-        if (!input.trim()) return;
+        if (!input.trim() || !user) return;
 
         const userMessage: Message = { role: 'user', content: input };
         setMessages(prev => [...prev, userMessage]);
@@ -53,7 +72,7 @@ const ChatInterface: React.FC = () => {
             // Connect to backend API (Port 5001)
             const response = await axios.post('http://localhost:5001/api/chat/ask', {
                 message: userMessage.content,
-                patient_id: 1 // Hardcoded for demo
+                patient_id: user.id
             });
 
             const botMessage: Message = {
@@ -79,43 +98,50 @@ const ChatInterface: React.FC = () => {
     };
 
     /**
-     * Handles image/document uploads by adding them to the chat
-     * and triggering a simulated AI analysis via the RAG backend.
+     * Handles image/document uploads by sending actual files to the vision-capable backend.
      */
     const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (!file) return;
+        if (!file || !user) return;
 
-        // 1. Add visual "upload" message from user to maintain chat flow
+        // 1. Prepare FormData for real upload
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('patient_id', user.id.toString());
+
+        // Add visual "upload" message from user to maintain chat flow
         const userMsg: Message = {
             role: 'user',
-            content: `[Uploaded Image: ${file.name}]`
+            content: `[Uploaded File: ${file.name}]`
         };
         setMessages(prev => [...prev, userMsg]);
         setIsLoading(true);
 
-        // 2. Simulate AI Analysis Delay
-        setTimeout(async () => {
-            try {
-                // We send a hidden prompt to the backend about the "analysis"
-                const response = await axios.post('http://localhost:5001/api/chat/ask', {
-                    message: `I have uploaded a medical document/photo named ${file.name}. Please summarize what a medical AI would look for in this type of file.`,
-                    patient_id: 1
-                });
+        try {
+            // 2. Real API call to the vision-capable backend
+            const response = await axios.post('http://localhost:5001/api/chat/upload', formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
+            });
 
-                const botMessage: Message = {
-                    role: 'assistant',
-                    content: `I have received and am analyzing "${file.name}".\n\n${response.data.response}`,
-                    recommendation: response.data.recommendation,
-                    triage: response.data.triage
-                };
-                setMessages(prev => [...prev, botMessage]);
-            } catch (error) {
-                console.error('Error analyzing photo:', error);
-            } finally {
-                setIsLoading(false);
-            }
-        }, 1500);
+            const botMessage: Message = {
+                role: 'assistant',
+                content: response.data.response,
+                recommendation: response.data.recommendation,
+                triage: response.data.triage
+            };
+            setMessages(prev => [...prev, botMessage]);
+        } catch (error: any) {
+            console.error('Error analyzing photo:', error);
+            const errorMessage: Message = {
+                role: 'assistant',
+                content: 'Failed to analyze the image. Please ensure Ollama is running with the "llava" model.'
+            };
+            setMessages(prev => [...prev, errorMessage]);
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (

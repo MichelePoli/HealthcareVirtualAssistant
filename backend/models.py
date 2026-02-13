@@ -1,8 +1,8 @@
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.dialects.postgresql import JSONB
 from datetime import datetime
-
-db = SQLAlchemy()
+from werkzeug.security import generate_password_hash, check_password_hash # questa libreria (che è una dipendenza standard di Flask) serve per gestire le password in modo sicuro
+db = SQLAlchemy() # SQLAlchemy è una libreria che permette di interagire con database relazionali in Python
 
 class Patient(db.Model):
     """
@@ -14,9 +14,18 @@ class Patient(db.Model):
     first_name = db.Column(db.String(100), nullable=False)
     last_name = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
+    password_hash = db.Column(db.String(256), nullable=True) # Nullable for legacy seeded users
     date_of_birth = db.Column(db.Date, nullable=True)
     medical_history = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        if not self.password_hash:
+            return False
+        return check_password_hash(self.password_hash, password)
 
     def to_dict(self):
         return {
@@ -39,9 +48,18 @@ class Doctor(db.Model):
     last_name = db.Column(db.String(100), nullable=False)
     specialization = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
+    password_hash = db.Column(db.String(256), nullable=True)
     bio = db.Column(db.Text, nullable=True)
     available_slots = db.Column(JSONB, nullable=True) # List of available ISO datetime strings
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        if not self.password_hash:
+            return False
+        return check_password_hash(self.password_hash, password)
 
     def to_dict(self):
         return {

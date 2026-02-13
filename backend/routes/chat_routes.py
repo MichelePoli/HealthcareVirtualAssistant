@@ -57,6 +57,62 @@ def ask_assistant():
         # If DB fails (like vector store connection), allow graceful degradation or just error out
         return jsonify({'error': str(e)}), 500
 
+@chat_bp.route('/upload', methods=['POST'])
+def upload_image():
+    if 'file' not in request.files:
+        return jsonify({'error': 'No file part'}), 400
+    
+    file = request.files['file']
+    patient_id = request.form.get('patient_id')
+    
+    if file.filename == '':
+        return jsonify({'error': 'No selected file'}), 400
+
+    try:
+        from services.rag_service import get_vision_response, get_triage_info, get_semantic_doctor_recommendation
+        from models import Doctor
+
+        # 1. Get Real AI Vision Analysis
+        image_bytes = file.read()
+        analysis_text = get_vision_response(image_bytes, file.filename)
+        
+        # 2. Save "User" Upload Message
+        user_msg = ChatHistory(patient_id=patient_id, role='user', content=f"[Uploaded File: {file.filename}]")
+        db.session.add(user_msg)
+        
+        # 3. Process the analysis text (Triage + Recommendation)
+        # We treat the AI's visual description as the "symptoms" for the next steps
+        triage = get_triage_info(analysis_text)
+        all_doctors = Doctor.query.all()
+        recommended_doc = get_semantic_doctor_recommendation(analysis_text, all_doctors)
+        
+        answer = f"I have analyzed your upload: {file.filename}\n\n{analysis_text}"
+        
+        recommendation = None
+        if recommended_doc:
+            recommendation = {
+                'text': f"Based on the analysis, I recommend consulting Dr. {recommended_doc.last_name} ({recommended_doc.specialization}).",
+                'doctor': recommended_doc.to_dict()
+            }
+            answer += f"\n\n[Recommendation]: {recommendation['text']}"
+
+        # 4. Save Assistant Response
+        assistant_msg = ChatHistory(patient_id=patient_id, role='assistant', content=answer)
+        db.session.add(assistant_msg)
+        
+        db.session.commit()
+        
+        return jsonify({
+            'response': answer,
+            'recommendation': recommendation,
+            'triage': triage,
+            'filename': file.filename
+        })
+
+    except Exception as e:
+        logger.error(f"Upload error: {e}")
+        return jsonify({'error': str(e)}), 500
+
 @chat_bp.route('/history/<int:patient_id>', methods=['GET'])
 def get_chat_history(patient_id):
     history = ChatHistory.query.filter_by(patient_id=patient_id).order_by(ChatHistory.timestamp.asc()).all()

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Calendar, Clock, User, FileText, CheckCircle, AlertCircle } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 interface Doctor {
     id: number;
@@ -11,14 +12,21 @@ interface Doctor {
 }
 
 const BookAppointment = () => {
+    const { user } = useAuth();
     const [doctors, setDoctors] = useState<Doctor[]>([]);
     const [selectedDoctor, setSelectedDoctor] = useState<Doctor | null>(null);
     const [formData, setFormData] = useState({
-        patient_id: 1, // Hardcoded for demo
+        patient_id: user?.id || '',
         doctor_id: '',
         appointment_time: '',
         reason: ''
     });
+
+    useEffect(() => {
+        if (user?.id) {
+            setFormData(prev => ({ ...prev, patient_id: user.id }));
+        }
+    }, [user?.id]);
     const [loading, setLoading] = useState(false);
     const [success, setSuccess] = useState(false);
     const [error, setError] = useState('');
@@ -63,7 +71,7 @@ const BookAppointment = () => {
             await axios.post('http://localhost:5001/api/appointments', formData);
             setSuccess(true);
             setFormData({
-                patient_id: 1,
+                patient_id: user?.id || '',
                 doctor_id: '',
                 appointment_time: '',
                 reason: ''
@@ -127,19 +135,22 @@ const BookAppointment = () => {
                             <div className="p-3 bg-blue-50 rounded-lg border border-blue-100">
                                 <h4 className="text-xs font-semibold text-blue-700 uppercase mb-2">Recommended Time Slots</h4>
                                 <div className="flex flex-wrap gap-2">
-                                    {selectedDoctor.available_slots.slice(0, 8).map((slot, i) => (
-                                        <button
-                                            key={i}
-                                            type="button"
-                                            onClick={() => setFormData(prev => ({ ...prev, appointment_time: slot.substring(0, 16) }))}
-                                            className={`px-3 py-1 text-xs rounded border transition-colors ${formData.appointment_time.startsWith(slot.substring(0, 16))
+                                    {selectedDoctor.available_slots
+                                        .filter(slot => new Date(slot) > new Date())
+                                        .slice(0, 8)
+                                        .map((slot, i) => (
+                                            <button
+                                                key={i}
+                                                type="button"
+                                                onClick={() => setFormData(prev => ({ ...prev, appointment_time: slot.substring(0, 16) }))}
+                                                className={`px-3 py-1 text-xs rounded border transition-colors ${formData.appointment_time.startsWith(slot.substring(0, 16))
                                                     ? 'bg-blue-600 text-white border-blue-600'
                                                     : 'bg-white text-blue-600 border-blue-200 hover:bg-blue-50'
-                                                }`}
-                                        >
-                                            {new Date(slot).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
-                                        </button>
-                                    ))}
+                                                    }`}
+                                            >
+                                                {new Date(slot).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                                            </button>
+                                        ))}
                                 </div>
                             </div>
                         )}
