@@ -40,3 +40,11 @@ medical_dataset.json
 brain/
 ai_test_results.txt
 test_results.txt
+
+# Migration Scripts (one-time use)
+**/migrate_*.py
+**/update_*.py
+
+# Logs
+logfile
+*.log
