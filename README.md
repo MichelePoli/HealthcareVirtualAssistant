@@ -5,14 +5,15 @@ AI-powered healthcare assistant using RAG (Retrieval Augmented Generation) with 
 ## Tech Stack
 - **Backend**: Python (Flask), SQLAlchemy, LangChain, PostgreSQL (pgvector)
 - **Frontend**: React (Vite), TypeScript, TailwindCSS
-- **AI**: Ollama (Mistral), Local Embeddings
+- **AI**: Ollama (Mistral & Llava), Local Embeddings (MiniLM)
 
 ## Prerequisites
 - **Conda** (for Python environment)
 - **Node.js** (v18+)
-- **Ollama** with Mistral model
+- **Ollama** models:
   ```bash
-  ollama pull mistral
+  ollama pull mistral  # For Chat & Triage
+  ollama pull llava    # For Image Analysis
   ```
 
 ## Quick Start
@@ -22,8 +23,13 @@ AI-powered healthcare assistant using RAG (Retrieval Augmented Generation) with 
 cd backend
 conda env create -f environment.yml
 conda activate healthcare_assistant
-python init_db_script.py  # Initialize database
-python seed_rag.py        # Seed medical data
+
+# Create .env file with your credentials (example)
+echo "DATABASE_URL=postgresql://localhost/healthcare_assistant" > .env
+echo "PORT=5001" >> .env
+
+python init_db_script.py  # Initialize database & seed doctors
+python seed_rag.py        # Seed medical knowledge
 ```
 
 ### 2. Setup Frontend
@@ -34,14 +40,13 @@ npm install
 
 ### 3. Run the Application
 
-**Terminal 1 - Start Database & Backend:**
+**Terminal 1 - Start Backend:**
 ```bash
-conda run -n healthcare_assistant pg_ctl -D backend/postgres_data -l backend/logfile start
 cd backend
 conda activate healthcare_assistant
 python app.py
 ```
-Backend runs on `http://localhost:5001`
+Backend runs on `http://localhost:5001` (Note: Ensure your PostgreSQL service is running).
 
 **Terminal 2 - Start Frontend:**
 ```bash
@@ -51,12 +56,13 @@ npm run dev
 Frontend runs on `http://localhost:5173`
 
 ## Features
-✅ **Smart Triage**: AI-powered urgency classification (RED, YELLOW, GREEN, WHITE).  
+✅ **Advanced Authentication**: Secure login and registration flow for Patients and Doctors.  
+✅ **Dynamic AI Triage**: Real-time persisted urgency classification (RED/YELLOW/GREEN).  
+✅ **Multi-modal Diagnostics**: Direct medical image/document analysis via Llava.  
+✅ **Clinical PDF Export**: Professional medical reports generated for doctor archives.  
 ✅ **Semantic Doctor Discovery**: Intelligent matching using multilingual embeddings.  
-✅ **Full Booking System**: Real-time slot reservation and appointment management.  
-✅ **Conversation History**: Persistent chat storage with date-grouped viewing.  
-✅ **Diagnostic Photo Analysis**: Placeholder for uploading medical reports/photos.  
-✅ **Advanced RAG**: Contextual medical knowledge retrieval using Vector DB.  
+✅ **Full Booking System**: Real-time slot management with past-slot filtering.  
+✅ **Advanced RAG**: Contextual medical knowledge retrieval from custom medical datasets.  
 
 ## API Endpoints
 - `GET /health` - Health check
@@ -66,11 +72,11 @@ Frontend runs on `http://localhost:5173`
 - `GET/POST /api/appointments` - Appointment management
 
 ## Stopping the Application
-```bash
-# In each terminal: Ctrl + C
-# Stop database:
-conda run -n healthcare_assistant pg_ctl -D backend/postgres_data stop
-```
+- **Frontend/Backend**: Press `Ctrl + C` in each terminal.
+- **Stop Database**:
+  ```bash
+  conda run -n healthcare_assistant pg_ctl -D backend/postgres_data stop
+  ```
 
 ## Project Structure
 ```

@@ -27,6 +27,20 @@ def ask_assistant():
         
         triage = get_triage_info(message)
         
+        # Save Triage Info to Patient Record
+        if patient_id:
+            try:
+                from models import Patient
+                patient = Patient.query.get(patient_id)
+                if patient:
+                    # Update only if the new triage is more severe or if it's the latest assessment
+                    # For simplicity, we overwrite with the latest assessment to reflect current state
+                    patient.triage_level = triage.get('level', 'BIANCO')
+                    patient.triage_summary = triage.get('reason', '')
+                    db.session.add(patient) # Mark for update
+            except Exception as e:
+                logger.error(f"Failed to update patient triage: {e}")
+
         # 3. Semantic Doctor Recommendation
         all_doctors = Doctor.query.all()
         recommended_doc = get_semantic_doctor_recommendation(message, all_doctors)
@@ -54,6 +68,7 @@ def ask_assistant():
         })
         
     except Exception as e:
+        db.session.rollback()
         # If DB fails (like vector store connection), allow graceful degradation or just error out
         return jsonify({'error': str(e)}), 500
 
@@ -83,6 +98,19 @@ def upload_image():
         # 3. Process the analysis text (Triage + Recommendation)
         # We treat the AI's visual description as the "symptoms" for the next steps
         triage = get_triage_info(analysis_text)
+        
+        # Save Triage Info to Patient Record
+        if patient_id:
+            try:
+                from models import Patient
+                patient = Patient.query.get(patient_id)
+                if patient:
+                    patient.triage_level = triage.get('level', 'BIANCO')
+                    patient.triage_summary = triage.get('reason', '')
+                    db.session.add(patient)
+            except Exception as e:
+                logger.error(f"Failed to update patient triage from upload: {e}")
+
         all_doctors = Doctor.query.all()
         recommended_doc = get_semantic_doctor_recommendation(analysis_text, all_doctors)
         

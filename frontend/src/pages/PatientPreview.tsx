@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { jsPDF } from 'jspdf';
-import { User, Calendar, Mail, FileText, MessageSquare, ArrowLeft, AlertCircle, Clock } from 'lucide-react';
+import { User, Calendar, Mail, FileText, MessageSquare, ArrowLeft, AlertCircle, Clock, ShieldCheck } from 'lucide-react';
 
 interface Patient {
     id: number;
@@ -11,6 +11,8 @@ interface Patient {
     email: string;
     medical_history: string;
     date_of_birth: string;
+    triage_level?: string;
+    triage_summary?: string;
 }
 
 interface ChatMessage {
@@ -166,17 +168,49 @@ const PatientPreview: React.FC = () => {
                         </p>
                     </div>
 
-                    <div className="bg-red-50 p-6 rounded-2xl border border-red-100">
-                        <div className="flex items-start">
-                            <AlertCircle className="w-5 h-5 text-red-600 mr-3 mt-0.5" />
-                            <div>
-                                <h4 className="text-sm font-bold text-red-900">AI Triage Flags</h4>
-                                <p className="text-xs text-red-700 mt-1">
-                                    The assistant detected symptoms that may require urgent attention. Please review the chat history below.
-                                </p>
+                    {/* AI Triage Analysis */}
+                    {patient.triage_level && patient.triage_level !== 'BIANCO' && patient.triage_level !== 'VERDE' && (
+                        <div className={`p-6 rounded-2xl border ${patient.triage_level === 'ROSSO' ? 'bg-red-50 border-red-100' :
+                            patient.triage_level === 'GIALLO' ? 'bg-yellow-50 border-yellow-100' :
+                                'bg-gray-50 border-gray-100'
+                            }`}>
+                            <div className="flex items-start">
+                                <AlertCircle className={`w-5 h-5 mr-3 mt-0.5 ${patient.triage_level === 'ROSSO' ? 'text-red-600' :
+                                    patient.triage_level === 'GIALLO' ? 'text-yellow-600' :
+                                        'text-gray-600'
+                                    }`} />
+                                <div>
+                                    <h4 className={`text-sm font-bold ${patient.triage_level === 'ROSSO' ? 'text-red-900' :
+                                        patient.triage_level === 'GIALLO' ? 'text-yellow-900' :
+                                            'text-gray-900'
+                                        }`}>
+                                        AI Triage: {patient.triage_level}
+                                    </h4>
+                                    <p className={`text-xs mt-1 ${patient.triage_level === 'ROSSO' ? 'text-red-700' :
+                                        patient.triage_level === 'GIALLO' ? 'text-yellow-700' :
+                                            'text-gray-700'
+                                        }`}>
+                                        {patient.triage_summary || "Symptoms require attention."}
+                                    </p>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    )}
+
+                    {/* Safe State Indicator (Optional, but good for feedback) */}
+                    {(patient.triage_level === 'VERDE' || patient.triage_level === 'BIANCO') && (
+                        <div className="bg-green-50 p-6 rounded-2xl border border-green-100">
+                            <div className="flex items-start">
+                                <ShieldCheck className="w-5 h-5 text-green-600 mr-3 mt-0.5" />
+                                <div>
+                                    <h4 className="text-sm font-bold text-green-900">Stable Condition</h4>
+                                    <p className="text-xs text-green-700 mt-1">
+                                        No urgent symptoms detected by AI analysis.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 {/* Right Column: Chat History */}

@@ -17,6 +17,8 @@ class Patient(db.Model):
     password_hash = db.Column(db.String(256), nullable=True) # Nullable for legacy seeded users
     date_of_birth = db.Column(db.Date, nullable=True)
     medical_history = db.Column(db.Text, nullable=True)
+    triage_level = db.Column(db.String(20), nullable=True) # ROSSO, GIALLO, VERDE, BIANCO
+    triage_summary = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     def set_password(self, password):
@@ -34,7 +36,9 @@ class Patient(db.Model):
             'last_name': self.last_name,
             'email': self.email,
             'date_of_birth': self.date_of_birth.isoformat() if self.date_of_birth else None,
-            'medical_history': self.medical_history
+            'medical_history': self.medical_history,
+            'triage_level': self.triage_level,
+            'triage_summary': self.triage_summary
         }
 
 class Doctor(db.Model):
