@@ -2,7 +2,10 @@ import os
 from flask import Flask, jsonify
 from flask_cors import CORS
 from models import db
-from config import Config
+from config import Config, logging
+
+# Set up logging for the RAG service to track embedding and retrieval steps
+logger = logging.getLogger(__name__)
 
 def create_app():
     app = Flask(__name__)
@@ -37,9 +40,9 @@ def create_app():
 if __name__ == '__main__':
     app = create_app()
     with app.app_context():
-        # Create tables if they don't exist
-        # Note: In production use Flask-Migrate
+        # Create tables if they don't exist based on models.py
+        # Note: In production environments, it is recommended to use Flask-Migrate
         db.create_all()
-        print("Database tables created successfully.")
+        print("Database tables initialized/verified successfully.")
     
     app.run(debug=True, port=int(os.getenv('PORT', 5000)))
