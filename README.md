@@ -80,7 +80,7 @@ Frontend runs on `http://localhost:5173`
 
 ## Project Structure
 ```
-ProjectShoring/
+HealthcareVirtualAssistant/
 ├── backend/
 │   ├── app.py              # Flask app
 │   ├── models.py           # Database models
@@ -96,4 +96,4 @@ ProjectShoring/
 ```
 
 ## License
-This is a challenge project for educational purposes.
+Personal project for educational purposes. Not a medical device: answers are not medical advice.
